@@ -1,0 +1,60 @@
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 240px;
+  background: #2d1f2d;
+  color: #fff;
+  padding: 1.5rem 0;
+  flex-shrink: 0;
+
+  .sidebar-brand {
+    padding: 0 1.5rem 1.5rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    border-bottom: 1px solid #4a354a;
+    margin-bottom: 1rem;
+  }
+
+  nav a {
+    display: block;
+    padding: 0.75rem 1.5rem;
+    color: #c9b3c9;
+    text-decoration: none;
+    font-size: 0.95rem;
+
+    &:hover, &.active {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border-left: 3px solid var(--accent);
+    }
+
+    &.back-link { margin-top: 2rem; color: var(--accent); }
+  }
+}
+
+.admin-main {
+  flex: 1;
+  background: #f8f5f8;
+}
+
+.admin-header {
+  background: #fff;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+
+  h2 { margin: 0; font-size: 1.2rem; color: var(--primary); }
+}
+
+.admin-content {
+  padding: 2rem;
+}
+
+@media (max-width: 768px) {
+  .sidebar { width: 60px; .sidebar-brand span, nav a { font-size: 0; } }
+}

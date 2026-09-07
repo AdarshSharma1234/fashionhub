@@ -1,0 +1,40 @@
+<div class="container order-detail-page">
+  @if (loading) {
+    <div class="loading">Loading...</div>
+  } @else if (order) {
+    <h1>Order {{ order.order_number }}</h1>
+    <div class="order-status-badge">{{ order.order_status }}</div>
+
+    @if (tracking.length) {
+      <div class="tracking">
+        <h3>Order Tracking</h3>
+        <div class="tracking-steps">
+          @for (step of tracking; track step.status) {
+            <div class="step" [class.completed]="step.completed">
+              <div class="step-dot"></div>
+              <span>{{ step.status }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="order-info">
+      <p><strong>Date:</strong> {{ order.created_at | date:'full' }}</p>
+      <p><strong>Payment:</strong> {{ order.payment_method }}</p>
+      <p><strong>Total:</strong> ₹{{ order.total_amount }}</p>
+    </div>
+
+    @if (order.items?.length) {
+      <h3>Items</h3>
+      <div class="order-items">
+        @for (item of order.items; track item.id) {
+          <div class="order-item">
+            <span>{{ item.product_name }} x {{ item.quantity }}</span>
+            <span>₹{{ item.price * item.quantity }}</span>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

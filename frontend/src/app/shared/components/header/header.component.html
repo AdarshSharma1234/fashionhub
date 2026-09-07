@@ -1,0 +1,56 @@
+<header class="header">
+  <div class="top-bar">
+    <div class="container">
+      <span>Free shipping on orders above ₹999</span>
+      <span>Customer Care: 1800-FASHION</span>
+    </div>
+  </div>
+
+  <nav class="main-nav container">
+    <button class="menu-toggle" (click)="menuOpen = !menuOpen" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <a routerLink="/" class="logo">
+      <span class="logo-icon">✦</span>
+      <span class="logo-text">FashionHub</span>
+    </a>
+
+    <div class="search-box">
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Search sarees, kurtis, dresses..."
+        (keyup.enter)="search()" />
+      <button (click)="search()">Search</button>
+    </div>
+
+    <div class="nav-actions">
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/profile" class="nav-link">
+          <span class="icon">👤</span>
+          {{ auth.currentUser()?.first_name }}
+        </a>
+        @if (auth.isAdmin()) {
+          <a routerLink="/admin" class="nav-link">Admin</a>
+        }
+        <a routerLink="/wishlist" class="nav-link">
+          <span class="icon">♡</span> Wishlist
+        </a>
+        <a routerLink="/cart" class="nav-link cart-link">
+          <span class="icon">🛒</span> Cart
+        </a>
+        <button class="btn-logout" (click)="logout()">Logout</button>
+      } @else {
+        <a routerLink="/auth/login" class="nav-link">Login</a>
+        <a routerLink="/auth/register" class="btn-register">Register</a>
+      }
+    </div>
+  </nav>
+
+  <div class="category-nav container" [class.open]="menuOpen">
+    <a routerLink="/products" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">All Products</a>
+    @for (cat of categories; track cat.id) {
+      <a [routerLink]="['/products']" [queryParams]="{category: cat.id}" routerLinkActive="active">
+        {{ cat.category_name }}
+      </a>
+    }
+  </div>
+</header>

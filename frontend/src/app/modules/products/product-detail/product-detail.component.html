@@ -1,0 +1,86 @@
+<div class="container product-detail-page">
+  @if (loading) {
+    <div class="loading">Loading...</div>
+  } @else if (product) {
+    <div class="product-detail">
+      <div class="product-gallery">
+        @if (product.thumbnail) {
+          <img [src]="product.thumbnail" [alt]="product.product_name" class="main-image" />
+        } @else {
+          <div class="placeholder-img">{{ product.product_name.charAt(0) }}</div>
+        }
+        @if (product.images?.length) {
+          <div class="thumbnails">
+            @for (img of product.images; track img.id) {
+              <img [src]="img.image_url" [alt]="product.product_name" />
+            }
+          </div>
+        }
+      </div>
+
+      <div class="product-info">
+        <p class="brand">{{ product.brand_name }}</p>
+        <h1>{{ product.product_name }}</h1>
+        <p class="sku">SKU: {{ product.sku }}</p>
+
+        <div class="price-section">
+          <span class="price">₹{{ price }}</span>
+          @if (product.sale_price) {
+            <span class="original">₹{{ product.price }}</span>
+            <span class="discount">{{ Math.round((1 - product.sale_price / product.price) * 100) }}% OFF</span>
+          }
+        </div>
+
+        <p class="description">{{ product.short_description || product.description }}</p>
+
+        @if (sizes.length) {
+          <div class="variant-section">
+            <label>Size</label>
+            <div class="variant-options">
+              @for (size of sizes; track size) {
+                <button [class.active]="selectedSize === size" (click)="selectedSize = size">{{ size }}</button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (colors.length) {
+          <div class="variant-section">
+            <label>Color</label>
+            <div class="variant-options">
+              @for (color of colors; track color) {
+                <button [class.active]="selectedColor === color" (click)="selectedColor = color">{{ color }}</button>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="quantity-section">
+          <label>Quantity</label>
+          <div class="qty-controls">
+            <button (click)="quantity = Math.max(1, quantity - 1)">-</button>
+            <span>{{ quantity }}</span>
+            <button (click)="incrementQty()">+</button>
+          </div>
+        </div>
+
+        @if (message) {
+          <div class="message">{{ message }}</div>
+        }
+
+        <div class="actions">
+          <button class="btn-primary" (click)="addToCart()">Add to Cart</button>
+          <button class="btn-outline" (click)="addToWishlist()">♡ Wishlist</button>
+        </div>
+
+        <div class="stock-info">
+          @if (product.stock > 0) {
+            <span class="in-stock">In Stock ({{ product.stock }} available)</span>
+          } @else {
+            <span class="out-of-stock">Out of Stock</span>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

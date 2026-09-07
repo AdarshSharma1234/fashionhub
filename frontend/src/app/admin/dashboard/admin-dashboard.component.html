@@ -1,0 +1,45 @@
+<div class="dashboard">
+  @if (loading) {
+    <div class="loading">Loading dashboard...</div>
+  } @else if (dashboard) {
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-value">{{ dashboard.totalUsers }}</span>
+        <span class="stat-label">Total Users</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ dashboard.totalOrders }}</span>
+        <span class="stat-label">Total Orders</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ dashboard.totalProducts }}</span>
+        <span class="stat-label">Total Products</span>
+      </div>
+      <div class="stat-card highlight">
+        <span class="stat-value">₹{{ dashboard.totalRevenue | number }}</span>
+        <span class="stat-label">Total Revenue</span>
+      </div>
+    </div>
+
+    @if (dashboard.recentOrders?.length) {
+      <div class="recent-orders">
+        <h3>Recent Orders</h3>
+        <table>
+          <thead>
+            <tr><th>Order #</th><th>Customer</th><th>Amount</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            @for (order of dashboard.recentOrders; track order.id) {
+              <tr>
+                <td>{{ order.order_number }}</td>
+                <td>{{ order.first_name }} {{ order.last_name }}</td>
+                <td>₹{{ order.total_amount }}</td>
+                <td><span class="status">{{ order.order_status }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,138 @@
+<section class="hero">
+  <div class="hero-slider">
+    @for (banner of banners; track banner.id; let i = $index) {
+      <div class="hero-slide" [class.active]="i === 0" [style.background-image]="banner.image_url ? 'url(' + banner.image_url + ')' : null">
+        <div class="hero-overlay"></div>
+        <div class="hero-content container">
+          <h1>{{ banner.title || 'Discover Your Style' }}</h1>
+          <p>{{ banner.subtitle || 'Shop the latest in ladies fashion' }}</p>
+          @if (banner.link_url && banner.link_url.startsWith('http')) {
+            <a [href]="banner.link_url" class="btn-primary">Shop Now</a>
+          } @else {
+            <a [routerLink]="banner.link_url || '/products'" class="btn-primary">Shop Now</a>
+          }
+        </div>
+      </div>
+    } @empty {
+      <div class="hero-slide active">
+        <div class="hero-overlay"></div>
+        <div class="hero-content container">
+          <h1>Discover Your Style</h1>
+          <p>Elegant Sarees, Kurtis, Dresses & Western Wear</p>
+          <a routerLink="/products" class="btn-primary">Shop Now</a>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="categories-section container">
+  <h2 class="section-title">Shop by Category</h2>
+  <div class="category-grid">
+    @for (cat of categories; track cat.id) {
+      <a [routerLink]="['/products']" [queryParams]="{category: cat.id}" class="category-card">
+        @if (cat.category_image) {
+          <div class="category-image">
+            <img [src]="cat.category_image" [alt]="cat.category_name" />
+          </div>
+        } @else {
+          <div class="category-icon">{{ cat.category_name.charAt(0) }}</div>
+        }
+        <span>{{ cat.category_name }}</span>
+      </a>
+    }
+  </div>
+</section>
+
+@if (discounts.length) {
+  <section class="container">
+    <h2 class="section-title">On Sale <span class="badge">Up to 50% OFF</span></h2>
+    <div class="product-grid">
+      @for (product of discounts; track product.id) {
+        <a [routerLink]="['/products', product.id]" class="product-card">
+          <div class="product-image">
+            @if (product.thumbnail) {
+              <img [src]="product.thumbnail" [alt]="product.product_name" />
+            } @else {
+              <div class="placeholder-img">{{ product.product_name.charAt(0) }}</div>
+            }
+            @if (getDiscount(product); as disc) {
+              <span class="discount-badge">{{ disc }}% OFF</span>
+            }
+          </div>
+          <div class="product-info">
+            <p class="brand">{{ product.brand_name }}</p>
+            <h3>{{ product.product_name }}</h3>
+            <div class="price">
+              <span class="sale-price">₹{{ getPrice(product) }}</span>
+              @if (product.sale_price) {
+                <span class="original-price">₹{{ product.price }}</span>
+              }
+            </div>
+          </div>
+        </a>
+      }
+    </div>
+  </section>
+}
+
+<section class="container">
+  <h2 class="section-title">New Arrivals</h2>
+  @if (loading) {
+    <div class="loading">Loading products...</div>
+  } @else {
+    <div class="product-grid">
+      @for (product of latest; track product.id) {
+        <a [routerLink]="['/products', product.id]" class="product-card">
+          <div class="product-image">
+            @if (product.thumbnail) {
+              <img [src]="product.thumbnail" [alt]="product.product_name" />
+            } @else {
+              <div class="placeholder-img">{{ product.product_name.charAt(0) }}</div>
+            }
+          </div>
+          <div class="product-info">
+            <p class="brand">{{ product.brand_name }}</p>
+            <h3>{{ product.product_name }}</h3>
+            <div class="price">
+              <span class="sale-price">₹{{ getPrice(product) }}</span>
+            </div>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</section>
+
+@if (bestSellers.length) {
+  <section class="container bestsellers-section">
+    <h2 class="section-title">Best Sellers</h2>
+    <div class="product-grid">
+      @for (product of bestSellers; track product.id) {
+        <a [routerLink]="['/products', product.id]" class="product-card">
+          <div class="product-image">
+            @if (product.thumbnail) {
+              <img [src]="product.thumbnail" [alt]="product.product_name" />
+            } @else {
+              <div class="placeholder-img">{{ product.product_name.charAt(0) }}</div>
+            }
+            <span class="bestseller-tag">Bestseller</span>
+          </div>
+          <div class="product-info">
+            <p class="brand">{{ product.brand_name }}</p>
+            <h3>{{ product.product_name }}</h3>
+            <div class="price"><span class="sale-price">₹{{ getPrice(product) }}</span></div>
+          </div>
+        </a>
+      }
+    </div>
+  </section>
+}
+
+<section class="promo-banner container">
+  <div class="promo-content">
+    <h2>Free Shipping on Orders Above ₹999</h2>
+    <p>Use code WELCOME10 for 10% off your first order</p>
+    <a routerLink="/products" class="btn-primary">Start Shopping</a>
+  </div>
+</section>

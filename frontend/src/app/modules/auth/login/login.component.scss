@@ -1,0 +1,72 @@
+.auth-card {
+  background: #fff;
+  padding: 2.5rem;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  width: 100%;
+  max-width: 420px;
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    color: var(--primary);
+    margin-bottom: 0.3rem;
+    font-size: 1.8rem;
+  }
+
+  .subtitle { color: var(--text-muted); margin-bottom: 1.5rem; }
+}
+
+.form-group {
+  margin-bottom: 1rem;
+
+  label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    color: var(--text);
+  }
+
+  input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid #eee;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    outline: none;
+    box-sizing: border-box;
+
+    &:focus { border-color: var(--primary-light); }
+  }
+}
+
+.btn-block { width: 100%; margin-top: 0.5rem; }
+
+.alert-error {
+  background: #fde8e8;
+  color: #c53030;
+  padding: 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+
+  a { color: var(--primary); font-weight: 600; }
+}
+
+.demo-credentials {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: #f8f5f8;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+
+  p { margin: 0.2rem 0; }
+}

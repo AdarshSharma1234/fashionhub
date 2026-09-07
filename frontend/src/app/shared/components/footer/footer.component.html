@@ -1,0 +1,28 @@
+<footer class="footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <h3>FashionHub</h3>
+      <p>Your destination for elegant ladies' garments. Sarees, Kurtis, Dresses & more.</p>
+    </div>
+    <div>
+      <h4>Shop</h4>
+      <a routerLink="/products">All Products</a>
+      <a routerLink="/products" [queryParams]="{filter: 'new'}">New Arrivals</a>
+      <a routerLink="/products" [queryParams]="{filter: 'sale'}">Sale</a>
+    </div>
+    <div>
+      <h4>Account</h4>
+      <a routerLink="/auth/login">Login</a>
+      <a routerLink="/auth/register">Register</a>
+      <a routerLink="/orders">My Orders</a>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>Email: support&#64;fashionhub.com</p>
+      <p>Phone: 1800-FASHION</p>
+    </div>
+  </div>
+  <div class="footer-bottom container">
+    <p>&copy; 2026 FashionHub. Ladies Garment E-Commerce Platform.</p>
+  </div>
+</footer>

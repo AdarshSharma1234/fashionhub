@@ -1,0 +1,64 @@
+<div class="container product-page">
+  <div class="page-header">
+    <h1>Shop Ladies' Fashion</h1>
+    @if (search) {
+      <p>Results for "{{ search }}"</p>
+    }
+  </div>
+
+  <div class="product-layout">
+    <aside class="filters">
+      <h3>Filters</h3>
+      <div class="filter-group">
+        <label>Category</label>
+        <select [(ngModel)]="selectedCategory" (change)="onFilterChange()">
+          <option value="">All Categories</option>
+          @for (cat of categories; track cat.id) {
+            <option [value]="cat.id">{{ cat.category_name }}</option>
+          }
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Sort By</label>
+        <select [(ngModel)]="sortBy" (change)="onFilterChange()">
+          <option value="">Newest</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="name">Name</option>
+        </select>
+      </div>
+    </aside>
+
+    <div class="product-main">
+      @if (loading) {
+        <div class="loading">Loading products...</div>
+      } @else if (!products.length) {
+        <div class="empty">No products found.</div>
+      } @else {
+        <div class="product-grid">
+          @for (product of products; track product.id) {
+            <a [routerLink]="['/products', product.id]" class="product-card">
+              <div class="product-image">
+                @if (product.thumbnail) {
+                  <img [src]="product.thumbnail" [alt]="product.product_name" />
+                } @else {
+                  <div class="placeholder">{{ product.product_name.charAt(0) }}</div>
+                }
+              </div>
+              <div class="product-info">
+                <p class="brand">{{ product.brand_name }}</p>
+                <h3>{{ product.product_name }}</h3>
+                <div class="price">
+                  <span class="current">₹{{ getPrice(product) }}</span>
+                  @if (product.sale_price) {
+                    <span class="original">₹{{ product.price }}</span>
+                  }
+                </div>
+              </div>
+            </a>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

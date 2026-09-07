@@ -1,0 +1,73 @@
+<div class="container checkout-page">
+  <h1>Checkout</h1>
+
+  @if (loading) {
+    <div class="loading">Loading...</div>
+  } @else {
+    <div class="checkout-layout">
+      <div class="checkout-main">
+        <section class="checkout-section">
+          <h2>Delivery Address</h2>
+          @for (addr of addresses; track addr.id) {
+            <label class="address-card" [class.selected]="selectedAddressId === addr.id">
+              <input type="radio" name="address" [value]="addr.id" [(ngModel)]="selectedAddressId" />
+              <div>
+                <strong>{{ addr.full_name }}</strong>
+                <p>{{ addr.address_line1 }}, {{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}</p>
+                <p>{{ addr.mobile }}</p>
+              </div>
+            </label>
+          }
+          <button class="btn-outline" (click)="showAddressForm = !showAddressForm">
+            + Add New Address
+          </button>
+
+          @if (showAddressForm) {
+            <form [formGroup]="addressForm" (ngSubmit)="saveAddress()" class="address-form">
+              <div class="form-row">
+                <input formControlName="full_name" placeholder="Full Name" />
+                <input formControlName="mobile" placeholder="Mobile" />
+              </div>
+              <input formControlName="address_line1" placeholder="Address Line 1" />
+              <input formControlName="address_line2" placeholder="Address Line 2 (optional)" />
+              <div class="form-row">
+                <input formControlName="city" placeholder="City" />
+                <input formControlName="state" placeholder="State" />
+                <input formControlName="pincode" placeholder="Pincode" />
+              </div>
+              <button type="submit" class="btn-primary">Save Address</button>
+            </form>
+          }
+        </section>
+
+        <section class="checkout-section">
+          <h2>Payment Method</h2>
+          <label class="payment-option" [class.selected]="paymentMethod === 'cod'">
+            <input type="radio" name="payment" value="cod" [(ngModel)]="paymentMethod" />
+            Cash on Delivery (COD)
+          </label>
+          <label class="payment-option" [class.selected]="paymentMethod === 'razorpay'">
+            <input type="radio" name="payment" value="razorpay" [(ngModel)]="paymentMethod" />
+            Online Payment (Razorpay)
+          </label>
+        </section>
+      </div>
+
+      <div class="order-summary">
+        <h3>Order Summary</h3>
+        @if (summary) {
+          <div class="summary-row"><span>Items ({{ summary.itemCount }})</span><span>₹{{ summary.subtotal }}</span></div>
+          <div class="summary-row"><span>Shipping</span><span>{{ summary.shipping === 0 ? 'FREE' : '₹' + summary.shipping }}</span></div>
+          <div class="summary-row total"><span>Total</span><span>₹{{ summary.total }}</span></div>
+        }
+        <div class="coupon-input">
+          <input [(ngModel)]="couponCode" placeholder="Coupon code" />
+        </div>
+        @if (error) { <div class="error">{{ error }}</div> }
+        <button class="btn-primary btn-block" (click)="placeOrder()" [disabled]="placing">
+          {{ placing ? 'Placing Order...' : 'Place Order' }}
+        </button>
+      </div>
+    </div>
+  }
+</div>
