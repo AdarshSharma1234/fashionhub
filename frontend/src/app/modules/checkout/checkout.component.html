@@ -62,10 +62,11 @@
         }
         <div class="coupon-input">
           <input [(ngModel)]="couponCode" placeholder="Coupon code" />
+          <button type="button" class="btn-outline" (click)="applyCoupon()">Apply</button>
         </div>
         @if (error) { <div class="error">{{ error }}</div> }
         <button class="btn-primary btn-block" (click)="placeOrder()" [disabled]="placing">
-          {{ placing ? 'Placing Order...' : 'Place Order' }}
+          {{ placing ? 'Placing Order...' : (paymentMethod === 'razorpay' ? 'Pay securely' : 'Place COD order') }}
         </button>
       </div>
     </div>

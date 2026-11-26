@@ -1,13 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const productController = require('../controllers/product.controller');
-const { authenticate, authorize } = require('../middleware/auth');
+const { authenticate, authorize, optionalAuth } = require('../middleware/auth');
 const { validate } = require('../middleware/validate');
 const { productValidation } = require('../validators/auth.validator');
 const upload = require('../middleware/upload');
 
 router.get('/search', productController.searchProducts);
 router.get('/filter', productController.filterProducts);
+router.get('/recently-viewed', authenticate, productController.getRecentlyViewed);
+router.post('/:id/view', optionalAuth, productController.recordView);
 router.get('/featured', productController.getFeaturedProducts);
 router.get('/latest', productController.getLatestProducts);
 router.get('/bestsellers', productController.getBestSellers);
@@ -24,7 +26,21 @@ router.get('/:id/reviews', require('../controllers/review.controller').getProduc
 router.get('/:id', productController.getProductById);
 
 router.use(authenticate, authorize('admin', 'super_admin'));
-router.post('/', productValidation, validate, (req, res, next) => { req.uploadFolder = 'products'; next(); }, upload.single('thumbnail'), productController.createProduct);
+
+
+router.post(
+  '/',
+  (req, res, next) => {
+    req.uploadFolder = 'products';
+    next();
+  },
+  upload.single('thumbnail'),
+  productValidation,
+  validate,
+  productController.createProduct
+);
+
+
 router.put('/:id', (req, res, next) => { req.uploadFolder = 'products'; next(); }, upload.single('thumbnail'), productController.updateProduct);
 router.delete('/:id', productController.deleteProduct);
 router.post('/:id/images', (req, res, next) => { req.uploadFolder = 'products'; next(); }, upload.single('image'), productController.addProductImage);

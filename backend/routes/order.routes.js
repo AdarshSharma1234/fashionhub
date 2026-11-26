@@ -17,6 +17,7 @@ router.put('/:id/return', orderController.returnOrder);
 router.post('/reorder/:id', orderController.reorder);
 
 router.put('/:id/confirm', authorize('admin', 'super_admin'), orderController.confirmOrder);
+router.put('/:id/process', authorize('admin', 'super_admin'), orderController.processOrder);
 router.put('/:id/ship', authorize('admin', 'super_admin'), orderController.shipOrder);
 router.put('/:id/deliver', authorize('admin', 'super_admin'), orderController.deliverOrder);
 router.put('/:id/refund', authorize('admin', 'super_admin'), orderController.refundOrder);

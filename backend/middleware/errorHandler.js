@@ -11,7 +11,10 @@ const errorHandler = (err, req, res, next) => {
     return error(res, 'Duplicate entry found', 409);
   }
 
-  return error(res, err.message || 'Internal server error', err.statusCode || 500);
+  const status = err.statusCode || 500;
+  const isProd = process.env.NODE_ENV === 'production';
+  const message = status >= 500 && isProd ? 'Internal server error' : (err.message || 'Internal server error');
+  return error(res, message, status);
 };
 
 const notFound = (req, res) => {

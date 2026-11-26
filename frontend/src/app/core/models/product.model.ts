@@ -6,10 +6,12 @@ export interface Product {
   sku: string;
   description: string;
   short_description: string;
+  product_type?: 'garment' | 'cosmetic' | string;
   price: number;
   sale_price: number | null;
   stock: number;
   thumbnail: string | null;
+  is_featured?: number | boolean;
   status: string;
   category_name?: string;
   brand_name?: string;
@@ -17,6 +19,13 @@ export interface Product {
   review_count?: number;
   images?: ProductImage[];
   variants?: ProductVariant[];
+}
+
+export interface Brand {
+  id: number;
+  brand_name: string;
+  logo?: string | null;
+  status?: number;
 }
 
 export interface ProductImage {
@@ -38,6 +47,7 @@ export interface Category {
   category_name: string;
   category_slug: string;
   category_image: string | null;
+  department?: 'garment' | 'cosmetic';
   status: number;
 }
 

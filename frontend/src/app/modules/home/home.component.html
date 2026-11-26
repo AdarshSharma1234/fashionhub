@@ -27,6 +27,20 @@
 </section>
 
 <section class="categories-section container">
+  <h2 class="section-title">Featured collections</h2>
+  <div class="category-grid">
+    <a routerLink="/products" [queryParams]="{department: 'garment'}" class="category-card">
+      <div class="category-icon">G</div>
+      <span>Garments</span>
+    </a>
+    <a routerLink="/products" [queryParams]="{department: 'cosmetic'}" class="category-card">
+      <div class="category-icon">C</div>
+      <span>Cosmetics</span>
+    </a>
+  </div>
+</section>
+
+<section class="categories-section container">
   <h2 class="section-title">Shop by Category</h2>
   <div class="category-grid">
     @for (cat of categories; track cat.id) {

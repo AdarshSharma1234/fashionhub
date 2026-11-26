@@ -1,9 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
-import { ProductService } from '../../../core/services/product.service';
+import { CartService, ProductService } from '../../../core/services/product.service';
 import { Category } from '../../../core/models/product.model';
 
 @Component({
@@ -16,15 +16,37 @@ import { Category } from '../../../core/models/product.model';
 export class HeaderComponent implements OnInit {
   auth = inject(AuthService);
   private productService = inject(ProductService);
+  private cartService = inject(CartService);
 
   categories: Category[] = [];
   searchQuery = '';
   cartCount = 0;
   menuOpen = false;
 
+  constructor() {
+    effect(() => {
+      if (this.auth.isLoggedIn()) {
+        this.loadCartCount();
+      } else {
+        this.cartCount = 0;
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.productService.getCategories().subscribe({
-      next: (res: any) => this.categories = res.data || []
+      next: (res: any) => this.categories = (res.data || []).slice(0, 12)
+    });
+  }
+
+  private loadCartCount(): void {
+    this.cartService.getCount().subscribe({
+      next: (res: any) => {
+        this.cartCount = res?.data?.count ?? res?.data ?? 0;
+      },
+      error: () => {
+        this.cartCount = 0;
+      }
     });
   }
 

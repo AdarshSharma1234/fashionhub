@@ -5,7 +5,7 @@ import { jwtDecode } from 'jwt-decode';
 import { ApiService } from './api.service';
 import { StorageService } from './storage.service';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
-import { AuthResponse, User, ApiResponse } from '../models/user.model';
+import { AuthResponse, User } from '../models/user.model';
 import { ROLES } from '../constants/roles';
 
 interface JwtPayload {
@@ -50,6 +50,46 @@ export class AuthService {
     }
     this.clearSession();
     this.router.navigate(['/auth/login']);
+  }
+
+  getRefreshToken(): string | null {
+    return this.storage.getItem(this.REFRESH_KEY);
+  }
+
+  refreshAccessToken(): Observable<string> {
+    const refreshToken = this.getRefreshToken();
+    return this.api.post<{ accessToken: string }>(API_ENDPOINTS.AUTH.REFRESH, { refreshToken }).pipe(
+      tap((res) => this.storage.setItem(this.TOKEN_KEY, res.data.accessToken)),
+      map((res) => res.data.accessToken)
+    );
+  }
+
+  forgotPassword(email: string): Observable<unknown> {
+    return this.api.post(API_ENDPOINTS.AUTH.FORGOT_PASSWORD, { email });
+  }
+
+  resetPassword(payload: { email: string; otp: string; new_password: string }): Observable<unknown> {
+    return this.api.post(API_ENDPOINTS.AUTH.RESET_PASSWORD, payload);
+  }
+
+  getProfile(): Observable<User> {
+    return this.api.get<User>(API_ENDPOINTS.AUTH.PROFILE).pipe(
+      tap((res) => {
+        this.storage.setObject(this.USER_KEY, res.data);
+        this.currentUser.set(res.data);
+      }),
+      map((res) => res.data)
+    );
+  }
+
+  updateProfile(data: { first_name: string; last_name?: string; mobile: string }): Observable<User> {
+    return this.api.put<User>(API_ENDPOINTS.AUTH.PROFILE, data).pipe(
+      tap((res) => {
+        this.storage.setObject(this.USER_KEY, res.data);
+        this.currentUser.set(res.data);
+      }),
+      map((res) => res.data)
+    );
   }
 
   getToken(): string | null {

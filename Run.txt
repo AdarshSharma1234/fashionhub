@@ -1,0 +1,12 @@
+# Database
+mysql -u root -p < database/schema.sql
+mysql -u root -p fashionhub < database/seed.sql
+
+# Backend
+cd backend
+cp .env.example .env   # set MySQL credentials
+npm install && npm run seed && npm run dev
+
+# Frontend
+cd frontend
+npm install && npm start

@@ -47,12 +47,13 @@ exports.getProductById = async (req, res, next) => {
 
 exports.createProduct = async (req, res, next) => {
   try {
-    const { category_id, brand_id, product_name, sku, description, short_description, price, sale_price, stock } = req.body;
+    const { category_id, brand_id, product_name, sku, description, short_description, price, sale_price, stock, product_type, attributes, is_featured, low_stock_threshold } = req.body;
     const thumbnail = req.file ? req.file.filename : null;
+    const attrs = attributes && typeof attributes === 'object' ? JSON.stringify(attributes) : (attributes || null);
     const [result] = await pool.execute(
-      `INSERT INTO products (category_id, brand_id, product_name, sku, description, short_description, price, sale_price, stock, thumbnail)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [category_id, brand_id, product_name, sku, description, short_description, price, sale_price, stock || 0, thumbnail]
+      `INSERT INTO products (category_id, brand_id, product_name, sku, description, short_description, price, sale_price, stock, thumbnail, product_type, attributes, is_featured, low_stock_threshold)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [category_id, brand_id, product_name, sku, description, short_description, price, sale_price, stock || 0, thumbnail, product_type || 'garment', attrs, is_featured ? 1 : 0, low_stock_threshold || 5]
     );
     return success(res, { id: result.insertId }, 'Product created', 201);
   } catch (err) {
@@ -62,7 +63,7 @@ exports.createProduct = async (req, res, next) => {
 
 exports.updateProduct = async (req, res, next) => {
   try {
-    const fields = ['category_id', 'brand_id', 'product_name', 'sku', 'description', 'short_description', 'price', 'sale_price', 'stock', 'status'];
+    const fields = ['category_id', 'brand_id', 'product_name', 'sku', 'description', 'short_description', 'price', 'sale_price', 'stock', 'status', 'product_type', 'is_featured', 'low_stock_threshold'];
     const updates = [];
     const params = [];
     fields.forEach(f => {
@@ -80,8 +81,8 @@ exports.updateProduct = async (req, res, next) => {
 
 exports.deleteProduct = async (req, res, next) => {
   try {
-    await pool.execute('DELETE FROM products WHERE id = ?', [req.params.id]);
-    return success(res, null, 'Product deleted');
+    await pool.execute("UPDATE products SET status = 'inactive' WHERE id = ?", [req.params.id]);
+    return success(res, null, 'Product deactivated');
   } catch (err) {
     next(err);
   }
@@ -102,11 +103,18 @@ exports.searchProducts = async (req, res, next) => {
 
 exports.filterProducts = async (req, res, next) => {
   try {
-    const { category_id, brand_id, min_price, max_price, size, color, sort } = req.query;
+    const { category_id, brand_id, min_price, max_price, size, color, sort, department, q } = req.query;
     const { page, limit, limitSql } = getPagination(req.query);
     let where = "p.status = 'active'";
     const params = [];
 
+    if (q) {
+      where += ' AND (p.product_name LIKE ? OR p.description LIKE ? OR p.sku LIKE ?)';
+      const like = `%${q}%`;
+      params.push(like, like, like);
+    }
+    // Filter on products.product_type (categories alias `c` is not available in the COUNT query below)
+    if (department) { where += ' AND p.product_type = ?'; params.push(department); }
     if (category_id) { where += ' AND p.category_id = ?'; params.push(category_id); }
     if (brand_id) { where += ' AND p.brand_id = ?'; params.push(brand_id); }
     if (min_price) { where += ' AND COALESCE(p.sale_price, p.price) >= ?'; params.push(min_price); }
@@ -137,7 +145,7 @@ exports.filterProducts = async (req, res, next) => {
 exports.getFeaturedProducts = async (req, res, next) => {
   try {
     const [products] = await pool.execute(
-      `${productSelect} WHERE p.status = 'active' ORDER BY p.created_at DESC LIMIT 8`
+      `${productSelect} WHERE p.status = 'active' AND p.is_featured = 1 ORDER BY p.created_at DESC LIMIT 8`
     );
     return success(res, products.map(p => formatProduct(req, p)));
   } catch (err) {
@@ -295,7 +303,16 @@ exports.getInventory = async (req, res, next) => {
 exports.updateInventory = async (req, res, next) => {
   try {
     const { stock } = req.body;
+    const [current] = await pool.execute('SELECT stock FROM products WHERE id = ?', [req.params.id]);
     await pool.execute('UPDATE products SET stock = ? WHERE id = ?', [stock, req.params.id]);
+    const { logInventory } = require('../services/inventory.service');
+    await logInventory(pool, {
+      productId: req.params.id,
+      changeQty: Number(stock) - Number(current[0]?.stock || 0),
+      stockAfter: Number(stock),
+      reason: 'admin_adjust',
+      createdBy: req.user.id
+    });
     return success(res, null, 'Inventory updated');
   } catch (err) {
     next(err);
@@ -328,6 +345,35 @@ exports.getProductRatings = async (req, res, next) => {
       [req.params.id]
     );
     return success(res, ratings[0]);
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.recordView = async (req, res, next) => {
+  try {
+    if (!req.user?.id) return success(res, null, 'View ignored');
+    await pool.execute(
+      `INSERT INTO recently_viewed (user_id, product_id) VALUES (?, ?)
+       ON DUPLICATE KEY UPDATE viewed_at = CURRENT_TIMESTAMP`,
+      [req.user.id, req.params.id]
+    );
+    return success(res, null, 'View recorded');
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getRecentlyViewed = async (req, res, next) => {
+  try {
+    const [products] = await pool.execute(
+      `${productSelect}
+       JOIN recently_viewed rv ON rv.product_id = p.id
+       WHERE rv.user_id = ? AND p.status = 'active'
+       ORDER BY rv.viewed_at DESC LIMIT 8`,
+      [req.user.id]
+    );
+    return success(res, products.map((p) => formatProduct(req, p)));
   } catch (err) {
     next(err);
   }

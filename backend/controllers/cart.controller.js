@@ -24,6 +24,15 @@ const formatCartItem = (req, item) => ({
 exports.addToCart = async (req, res, next) => {
   try {
     const { product_id, variant_id, quantity = 1 } = req.body;
+    if (quantity < 1) return error(res, 'Quantity must be at least 1', 400);
+    const [products] = await pool.execute(
+      "SELECT id, stock, status FROM products WHERE id = ?",
+      [product_id]
+    );
+    if (!products.length || products[0].status !== 'active') {
+      return error(res, 'Product is not available', 400);
+    }
+    if (products[0].stock < quantity) return error(res, 'Insufficient stock', 400);
     const [existing] = await pool.execute(
       'SELECT * FROM cart WHERE user_id = ? AND product_id = ? AND (variant_id = ? OR (variant_id IS NULL AND ? IS NULL))',
       [req.user.id, product_id, variant_id || null, variant_id || null]
@@ -56,6 +65,13 @@ exports.updateCart = async (req, res, next) => {
   try {
     const { cart_id, quantity } = req.body;
     if (quantity < 1) return error(res, 'Quantity must be at least 1', 400);
+    const [rows] = await pool.execute(
+      `SELECT c.id, p.stock FROM cart c JOIN products p ON p.id = c.product_id
+       WHERE c.id = ? AND c.user_id = ?`,
+      [cart_id, req.user.id]
+    );
+    if (!rows.length) return error(res, 'Cart item not found', 404);
+    if (rows[0].stock < quantity) return error(res, 'Insufficient stock', 400);
     await pool.execute('UPDATE cart SET quantity = ? WHERE id = ? AND user_id = ?',
       [quantity, cart_id, req.user.id]);
     return success(res, null, 'Cart updated');

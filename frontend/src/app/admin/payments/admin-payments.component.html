@@ -1,0 +1,102 @@
+<div class="payments-page">
+  <div class="page-header">
+    <div>
+      <h1>Payments Management</h1>
+      <p>Manage and monitor customer transactions.</p>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="loading-state">Loading payments...</div>
+  } @else if (errorMessage) {
+    <div class="error-state">
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="loadPayments()">Retry</button>
+    </div>
+  } @else {
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>Total Revenue</span>
+        <h2>{{ totalRevenue | currency:'INR':'symbol':'1.0-2' }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <span>Completed</span>
+        <h2>{{ completedCount }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <span>Pending</span>
+        <h2>{{ pendingCount }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <span>Failed</span>
+        <h2>{{ failedCount }}</h2>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <h2>All Transactions</h2>
+
+        <div class="filters">
+          <input
+            type="text"
+            placeholder="Search customer, order or payment ID..."
+            [(ngModel)]="searchText"
+          />
+
+          <select [(ngModel)]="selectedStatus">
+            <option value="All">All Statuses</option>
+            <option value="Completed">Completed</option>
+            <option value="Pending">Pending</option>
+            <option value="Failed">Failed</option>
+            <option value="Refunded">Refunded</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Payment ID</th>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (payment of filteredPayments; track payment.id) {
+              <tr>
+                <td>#{{ payment.id }}</td>
+                <td>{{ payment.order_number || '—' }}</td>
+                <td>
+                  <strong>{{ payment.customer }}</strong>
+                  <small>{{ payment.email }}</small>
+                </td>
+                <td>{{ payment.amount | currency:'INR':'symbol':'1.0-2' }}</td>
+                <td>{{ payment.method }}</td>
+                <td>{{ payment.date | date:'mediumDate' }}</td>
+                <td>
+                  <span class="status" [ngClass]="payment.status.toLowerCase()">
+                    {{ payment.status }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-state">No payments found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

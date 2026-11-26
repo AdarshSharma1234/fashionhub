@@ -18,19 +18,32 @@ const sanitizeUser = (user) => {
 exports.register = async (req, res, next) => {
   try {
     const { first_name, last_name, email, mobile, password } = req.body;
+    const emailNorm = String(email).trim().toLowerCase();
+    const [existing] = await pool.execute(
+      'SELECT email, mobile FROM users WHERE email = ? OR mobile = ? LIMIT 1',
+      [emailNorm, mobile]
+    );
+    if (existing.length) {
+      if (existing[0].email === emailNorm) return error(res, 'An account with this email already exists', 409);
+      return error(res, 'An account with this mobile number already exists', 409);
+    }
+
     const hashed = await bcrypt.hash(password, 12);
     const otp = generateOTP();
     const expires = new Date(Date.now() + 10 * 60 * 1000);
 
     const [result] = await pool.execute(
-      'INSERT INTO users (first_name, last_name, email, mobile, password) VALUES (?, ?, ?, ?, ?)',
-      [first_name, last_name || '', email, mobile, hashed]
+      'INSERT INTO users (first_name, last_name, email, mobile, password, role, status) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [first_name, last_name || '', emailNorm, mobile, hashed, 'customer', 'active']
     );
 
     await pool.execute(
       'INSERT INTO otp_verifications (email, otp, purpose, expires_at) VALUES (?, ?, ?, ?)',
-      [email, otp, 'register', expires]
+      [emailNorm, otp, 'register', expires]
     );
+
+    const { sendOtp } = require('../services/email.service');
+    sendOtp({ to: emailNorm, otp, purpose: 'registration' }).catch(() => {});
 
     return success(res, { userId: result.insertId, otp: process.env.NODE_ENV === 'development' ? otp : undefined },
       'Registration successful. Please verify OTP.', 201);
@@ -42,7 +55,7 @@ exports.register = async (req, res, next) => {
 exports.login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    const [users] = await pool.execute('SELECT * FROM users WHERE email = ?', [email]);
+    const [users] = await pool.execute('SELECT * FROM users WHERE email = ?', [String(email).trim().toLowerCase()]);
 
     if (!users.length) return error(res, 'Invalid email or password', 401);
     const user = users[0];

@@ -3,7 +3,7 @@ const { body } = require('express-validator');
 const registerValidation = [
   body('first_name').trim().notEmpty().withMessage('First name is required'),
   body('email').isEmail().withMessage('Valid email is required'),
-  body('mobile').isLength({ min: 10, max: 15 }).withMessage('Valid mobile number is required'),
+  body('mobile').matches(/^[6-9]\d{9}$/).withMessage('Enter a valid 10-digit Indian mobile number'),
   body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters')
 ];
 

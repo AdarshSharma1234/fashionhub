@@ -33,12 +33,12 @@ exports.getCategoryById = async (req, res, next) => {
 
 exports.createCategory = async (req, res, next) => {
   try {
-    const { category_name } = req.body;
+    const { category_name, department = 'garment', parent_id = null } = req.body;
     const slug = slugify(category_name);
     const image = req.file ? req.file.filename : null;
     const [result] = await pool.execute(
-      'INSERT INTO categories (category_name, category_slug, category_image) VALUES (?, ?, ?)',
-      [category_name, slug, image]
+      'INSERT INTO categories (category_name, category_slug, category_image, department, parent_id) VALUES (?, ?, ?, ?, ?)',
+      [category_name, slug, image, department, parent_id]
     );
     return success(res, { id: result.insertId }, 'Category created', 201);
   } catch (err) {

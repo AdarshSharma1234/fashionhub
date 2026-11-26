@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
-import { Product, Category, Banner } from '../models/product.model';
+import { Product, Category, Banner, Brand } from '../models/product.model';
 import { CartItem } from '../models/order.model';
 
 @Injectable({ providedIn: 'root' })
@@ -11,6 +11,10 @@ export class ProductService {
 
   getProducts(page = 1, limit = 12): Observable<unknown> {
     return this.api.get<Product[]>(API_ENDPOINTS.PRODUCTS, { page, limit });
+  }
+
+  getBrands(): Observable<unknown> {
+    return this.api.get<Brand[]>(API_ENDPOINTS.BRANDS);
   }
 
   getProduct(id: number): Observable<unknown> {
@@ -46,11 +50,19 @@ export class ProductService {
   }
 
   getCategories(): Observable<unknown> {
-    return this.api.get<Category[]>(API_ENDPOINTS.CATEGORIES);
+    return this.api.get<Category[]>(API_ENDPOINTS.CATEGORIES, { page: 1, limit: 50 });
   }
 
   getBanners(type = 'home'): Observable<unknown> {
     return this.api.get<Banner[]>(API_ENDPOINTS.BANNERS, { type });
+  }
+
+  getRelated(id: number): Observable<unknown> {
+    return this.api.get<Product[]>(`${API_ENDPOINTS.PRODUCTS}/${id}/related`);
+  }
+
+  recordView(id: number): Observable<unknown> {
+    return this.api.post(`${API_ENDPOINTS.PRODUCTS}/${id}/view`, {});
   }
 }
 
@@ -81,6 +93,10 @@ export class CartService {
   getCount(): Observable<unknown> {
     return this.api.get<{ count: number }>(`${API_ENDPOINTS.CART}/count`);
   }
+
+  applyCoupon(coupon_code: string): Observable<unknown> {
+    return this.api.post(`${API_ENDPOINTS.CART}/apply-coupon`, { coupon_code });
+  }
 }
 
 @Injectable({ providedIn: 'root' })
@@ -106,6 +122,22 @@ export class OrderService {
   cancelOrder(id: number): Observable<unknown> {
     return this.api.put(`${API_ENDPOINTS.ORDERS}/${id}/cancel`, {});
   }
+
+  confirmOrder(id: number): Observable<unknown> {
+    return this.api.put(`${API_ENDPOINTS.ORDERS}/${id}/confirm`, {});
+  }
+
+  processOrder(id: number): Observable<unknown> {
+    return this.api.put(`${API_ENDPOINTS.ORDERS}/${id}/process`, {});
+  }
+
+  shipOrder(id: number): Observable<unknown> {
+    return this.api.put(`${API_ENDPOINTS.ORDERS}/${id}/ship`, {});
+  }
+
+  deliverOrder(id: number): Observable<unknown> {
+    return this.api.put(`${API_ENDPOINTS.ORDERS}/${id}/deliver`, {});
+  }
 }
 
 @Injectable({ providedIn: 'root' })
@@ -129,8 +161,11 @@ export class WishlistService {
 export class AdminService {
   constructor(private api: ApiService) {}
 
-  getDashboard(): Observable<unknown> {
-    return this.api.get(`${API_ENDPOINTS.ADMIN}/dashboard`);
+  getDashboard(from?: string, to?: string): Observable<unknown> {
+    const params: Record<string, string> = {};
+    if (from) params['from'] = from;
+    if (to) params['to'] = to;
+    return this.api.get(`${API_ENDPOINTS.ADMIN}/dashboard`, params);
   }
 
   getProducts(): Observable<unknown> {
@@ -143,5 +178,41 @@ export class AdminService {
 
   getUsers(): Observable<unknown> {
     return this.api.get(`${API_ENDPOINTS.ADMIN}/users`);
+  }
+
+  getPayments(): Observable<unknown> {
+    return this.api.get(`${API_ENDPOINTS.ADMIN}/payments`);
+  }
+
+  updateUserStatus(id: number, status: string): Observable<unknown> {
+    return this.api.put(`${API_ENDPOINTS.ADMIN}/users/${id}/status`, { status });
+  }
+
+  activateProduct(id: number): Observable<unknown> {
+    return this.api.put(`${API_ENDPOINTS.PRODUCTS}/${id}/activate`, {});
+  }
+
+  deactivateProduct(id: number): Observable<unknown> {
+    return this.api.put(`${API_ENDPOINTS.PRODUCTS}/${id}/deactivate`, {});
+  }
+
+  exportSalesCsv(from?: string, to?: string): Observable<unknown> {
+    const params: Record<string, string> = {};
+    if (from) params['from'] = from;
+    if (to) params['to'] = to;
+    return this.api.get(`${API_ENDPOINTS.ADMIN}/reports/sales.csv`, params);
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class PaymentService {
+  constructor(private api: ApiService) {}
+
+  verify(payload: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }): Observable<unknown> {
+    return this.api.post(`${API_ENDPOINTS.PAYMENTS}/verify`, payload);
+  }
+
+  cancel(order_id: number): Observable<unknown> {
+    return this.api.post(`${API_ENDPOINTS.PAYMENTS}/cancel`, { order_id });
   }
 }

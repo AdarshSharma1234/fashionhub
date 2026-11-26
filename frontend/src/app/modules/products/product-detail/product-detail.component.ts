@@ -21,6 +21,7 @@ export class ProductDetailComponent implements OnInit {
   private router = inject(Router);
 
   product: Product | null = null;
+  related: Product[] = [];
   selectedSize = '';
   selectedColor = '';
   quantity = 1;
@@ -38,6 +39,10 @@ export class ProductDetailComponent implements OnInit {
             this.selectedSize = this.product.variants[0].size;
             this.selectedColor = this.product.variants[0].color;
           }
+          this.productService.recordView(+params['id']).subscribe();
+          this.productService.getRelated(+params['id']).subscribe({
+            next: (rel: any) => this.related = rel.data || []
+          });
         },
         error: () => this.loading = false
       });

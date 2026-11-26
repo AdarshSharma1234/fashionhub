@@ -46,9 +46,11 @@
   </nav>
 
   <div class="category-nav container" [class.open]="menuOpen">
-    <a routerLink="/products" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">All Products</a>
+    <a routerLink="/products" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">All</a>
+    <a [routerLink]="['/products']" [queryParams]="{department: 'garment'}">Garments</a>
+    <a [routerLink]="['/products']" [queryParams]="{department: 'cosmetic'}">Cosmetics</a>
     @for (cat of categories; track cat.id) {
-      <a [routerLink]="['/products']" [queryParams]="{category: cat.id}" routerLinkActive="active">
+      <a [routerLink]="['/products']" [queryParams]="{category: cat.id}">
         {{ cat.category_name }}
       </a>
     }
